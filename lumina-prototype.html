@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina — Clickable Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green:       #006644;
+  --green-dark:  #004d33;
+  --green-deep:  #003322;
+  --courtyard:   #597C31;
+  --sherwood:    #9EB28F;
+  --alfresco:    #567B8A;
+  --gold:        #DDD055;
+  --mango:       #EEAF00;
+  --white:       #ffffff;
+  --off-white:   #f4f7f4;
+  --light-green: #e8f0ea;
+  --ink:         #1a2a1a;
+  --muted:       rgba(255,255,255,0.65);
+}
+
+html, body { height: 100%; }
+
+body {
+  background: var(--green-deep);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 24px 48px;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 22px;
+  position: relative;
+  z-index: 2;
+  animation: fadeUp 0.7s ease both;
+}
+
+.app-name {
+  font-family: 'Lora', serif;
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: -0.01em;
+}
+.app-name span { color: var(--gold); }
+
+.app-tagline {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--sherwood);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.layout {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  position: relative;
+  z-index: 2;
+}
+
+/* ── PHONE ── */
+.phone {
+  width: 320px;
+  background: #0a0a0a;
+  border-radius: 50px;
+  padding: 14px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.1),
+    0 40px 80px rgba(0,0,0,0.55),
+    0 12px 28px rgba(0,0,0,0.35);
+  animation: fadeUp 0.9s ease both;
+}
+
+.phone-screen {
+  border-radius: 38px;
+  overflow: hidden;
+  height: 680px;
+  position: relative;
+  background: var(--off-white);
+}
+
+.island {
+  position: absolute;
+  top: 10px; left: 50%;
+  transform: translateX(-50%);
+  width: 100px; height: 26px;
+  background: #000;
+  border-radius: 20px;
+  z-index: 100;
+}
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute; inset: 0;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.screen.active {
+  display: flex;
+  animation: slideIn 0.4s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ringIn { from { stroke-dashoffset: 283; } }
+
+.status-bar {
+  padding: 16px 28px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  z-index: 10;
+  flex-shrink: 0;
+}
+.status-bar.dark { color: var(--ink); }
+.status-bar.light { color: rgba(255,255,255,0.8); }
+
+/* ═══════════════════════════════
+   SCREEN: WELCOME
+════════════════════════════════ */
+.s-welcome {
+  background:
+    radial-gradient(ellipse at top, rgba(221,208,85,0.18), transparent 60%),
+    linear-gradient(180deg, var(--green) 0%, var(--green-dark) 100%);
+  align-items: center;
+  justify-content: center;
+  padding: 48px 28px;
+  text-align: center;
+}
+
+.welcome-logo {
+  font-family: 'Lora', serif;
+  font-size: 52px;
+  color: var(--white);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.welcome-logo span { color: var(--gold); }
+
+.welcome-sub {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--sherwood);
+  text-transform: uppercase;
+  margin-bottom: 64px;
+}
+
+.welcome-leaf {
+  width: 110px; height: 110px;
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 52px;
+  margin-bottom: 40px;
+  backdrop-filter: blur(8px);
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.welcome-greet {
+  font-family: 'Lora', serif;
+  font-size: 22px;
+  font-style: italic;
+  color: var(--white);
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
+.welcome-body {
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.55;
+  margin-bottom: 40px;
+  max-width: 240px;
+}
+
+.primary-btn {
+  width: 100%;
+  background: var(--gold);
+  color: var(--green-deep);
+  border: none;
+  border-radius: 16px;
+  padding: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 8px 20px rgba(221,208,85,0.25);
+}
+.primary-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(221,208,85,0.35); }
+.primary-btn:active { transform: translateY(0); }
+
+.ghost-btn {
+  width: 100%;
+  background: rgba(255,255,255,0.1);
+  color: var(--white);
+  border: 1.5px solid rgba(255,255,255,0.3);
+  border-radius: 16px;
+  padding: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s;
+  margin-top: 10px;
+}
+.ghost-btn:hover { background: rgba(255,255,255,0.2); }
+
+/* ═══════════════════════════════
+   SCREEN: MOOD CHECK-IN
+════════════════════════════════ */
+.s-mood {
+  background: linear-gradient(180deg, var(--green) 0%, var(--green-dark) 100%);
+  padding: 40px 28px 28px;
+  justify-content: space-between;
+}
+
+.mood-top { text-align: center; margin-top: 12px; }
+
+.mascot {
+  width: 76px; height: 76px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px;
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255,255,255,0.25);
+}
+
+.mood-question {
+  font-family: 'Lora', serif;
+  font-size: 20px;
+  color: var(--white);
+  line-height: 1.4;
+  font-style: italic;
+}
+
+.mood-middle { width: 100%; }
+
+.mood-ring-wrap {
+  width: 140px; height: 140px;
+  margin: 0 auto 22px;
+  position: relative;
+}
+.mood-ring-wrap svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 5; }
+.ring-val {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 283;
+  stroke-dashoffset: 70;
+  transition: stroke-dashoffset 0.3s ease;
+}
+.ring-emoji {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.ring-face { font-size: 36px; }
+.ring-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.mood-slider-wrap {
+  background: rgba(255,255,255,0.12);
+  border-radius: 14px;
+  padding: 14px 18px;
+  backdrop-filter: blur(6px);
+}
+.slider-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+input[type="range"].mood-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(90deg, var(--courtyard) 0%, var(--gold) var(--val,60%), rgba(255,255,255,0.2) var(--val,60%));
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"].mood-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px; height: 20px;
+  background: var(--white);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  cursor: pointer;
+}
+input[type="range"].mood-slider::-moz-range-thumb {
+  width: 20px; height: 20px;
+  background: var(--white);
+  border-radius: 50%;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  cursor: pointer;
+}
+
+/* ═══════════════════════════════
+   SCREEN: FRICTION PROMPT
+════════════════════════════════ */
+.s-prompt {
+  background: var(--off-white);
+  padding: 44px 24px 24px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  flex-shrink: 0;
+}
+.back-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.05);
+  border: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.topbar-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #777;
+}
+.topbar-spacer { width: 36px; }
+
+.prompt-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--light-green);
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 100px;
+  margin-bottom: 14px;
+  align-self: flex-start;
+}
+
+.prompt-q {
+  font-family: 'Lora', serif;
+  font-size: 22px;
+  color: var(--ink);
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+.prompt-hint {
+  font-size: 12px;
+  color: #777;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.prompt-textarea {
+  width: 100%;
+  flex: 1;
+  background: var(--white);
+  border: 1.5px solid #e6ebe6;
+  border-radius: 16px;
+  padding: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.55;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.prompt-textarea:focus { border-color: var(--green); }
+.prompt-textarea::placeholder { color: #b5bcb5; }
+
+.prompt-btn {
+  width: 100%;
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  border-radius: 16px;
+  padding: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 14px;
+  transition: background 0.2s;
+}
+.prompt-btn:hover { background: var(--green-dark); }
+.prompt-btn:disabled { background: #cad3ca; cursor: not-allowed; }
+
+/* ═══════════════════════════════
+   SCREEN: AI COACH
+════════════════════════════════ */
+.s-coach {
+  background: linear-gradient(180deg, var(--green-dark) 0%, var(--green-deep) 100%);
+  padding: 44px 24px 24px;
+  color: var(--white);
+}
+
+.coach-topbar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 18px; flex-shrink: 0; }
+.coach-topbar .back-btn { background: rgba(255,255,255,0.1); color: var(--white); }
+.coach-topbar .topbar-title { color: var(--muted); }
+
+.coach-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.coach-scroll::-webkit-scrollbar { width: 0; }
+
+.coach-avatar {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: rgba(221,208,85,0.15);
+  border: 2px solid rgba(221,208,85,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  margin-bottom: 16px;
+}
+.coach-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.coach-headline {
+  font-family: 'Lora', serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 16px;
+}
+
+.coach-card {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+.coach-card-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 6px;
+}
+.coach-card-body {
+  font-size: 13px;
+  color: rgba(255,255,255,0.92);
+  line-height: 1.55;
+}
+.coach-card.action {
+  background: rgba(221,208,85,0.12);
+  border-color: rgba(221,208,85,0.35);
+}
+.coach-card.action .coach-card-label { color: var(--gold); }
+.coach-card.action .coach-card-body { color: var(--white); font-weight: 600; }
+
+.coach-btn-row { display: flex; gap: 10px; margin-top: 14px; flex-shrink: 0; }
+.coach-btn-row button { flex: 1; }
+
+/* ═══════════════════════════════
+   SCREEN: HOME
+════════════════════════════════ */
+.s-home {
+  background: var(--off-white);
+}
+
+.home-body {
+  flex: 1;
+  overflow-y: auto;
+  padding-top: 38px;
+}
+.home-body::-webkit-scrollbar { width: 0; }
+
+.home-header {
+  padding: 4px 22px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.greeting { font-size: 12px; color: #888; font-weight: 500; }
+.user-name { font-family: 'Lora', serif; font-size: 24px; font-weight: 600; color: var(--ink); }
+
+.avatar {
+  width: 42px; height: 42px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; color: var(--white);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.avatar:hover { transform: scale(1.06); }
+
+.clarity-card {
+  margin: 0 16px 14px;
+  background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 10px 28px rgba(0,102,68,0.3);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.clarity-card:hover { transform: translateY(-2px); }
+
+.clarity-ring {
+  position: relative;
+  width: 64px; height: 64px; flex-shrink: 0;
+}
+.clarity-ring svg { transform: rotate(-90deg); }
+.cr-bg { fill: none; stroke: rgba(255,255,255,0.2); stroke-width: 5; }
+.cr-val {
+  fill: none; stroke: var(--gold); stroke-width: 5; stroke-linecap: round;
+  stroke-dasharray: 163; stroke-dashoffset: 33;
+  transition: stroke-dashoffset 0.6s ease;
+}
+.cr-score {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Lora', serif;
+  font-size: 18px; font-weight: 700; color: var(--gold);
+}
+.clarity-info { flex: 1; }
+.clarity-label { font-size: 9px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+.clarity-title { font-size: 15px; font-weight: 700; color: var(--white); margin: 3px 0; }
+.clarity-delta { font-size: 11px; color: var(--sherwood); }
+.clarity-badge {
+  background: var(--gold);
+  color: var(--green-dark);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 9px; font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.reflection-card {
+  margin: 0 16px 16px;
+  background: var(--green-dark);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s;
+}
+.reflection-card:hover { background: var(--green-deep); transform: translateY(-2px); }
+
+.ref-icon {
+  width: 40px; height: 40px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.ref-meta { font-size: 9px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+.ref-title { font-size: 14px; font-weight: 700; color: var(--white); margin-top: 2px; }
+.ref-arrow { margin-left: auto; color: rgba(255,255,255,0.5); font-size: 20px; }
+
+.section-label {
+  padding: 6px 22px 10px;
+  font-size: 10px; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #999;
+}
+
+.entries { padding: 0 16px; }
+
+.entry-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.entry-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 8px;
+}
+.entry-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+.entry-time { font-size: 10px; color: #aaa; }
+.entry-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.entry-tag {
+  display: flex; align-items: center; gap: 4px;
+  background: var(--light-green);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 9px; font-weight: 700;
+  color: var(--green);
+}
+
+.risk-pill {
+  margin: 6px 16px 14px;
+  background: #fff6e3;
+  border-left: 3px solid var(--mango);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.risk-dot { width: 8px; height: 8px; background: var(--mango); border-radius: 50%; flex-shrink: 0; }
+.risk-text { font-size: 11px; color: #7a5500; font-weight: 600; line-height: 1.45; }
+
+/* Bottom nav */
+.bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 14px 20px 22px;
+  background: var(--white);
+  border-top: 1px solid #eee;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.nav-icon {
+  font-size: 22px;
+  opacity: 0.4;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  background: none;
+  border: none;
+  padding: 4px 10px;
+}
+.nav-icon.active { opacity: 1; }
+.nav-icon:hover { transform: translateY(-2px); }
+
+.nav-fab {
+  width: 52px; height: 52px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  color: white;
+  box-shadow: 0 8px 20px rgba(0,102,68,0.4);
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s;
+}
+.nav-fab:hover { transform: translateY(-3px) scale(1.05); }
+
+/* ═══════════════════════════════
+   SCREEN: INSIGHTS
+════════════════════════════════ */
+.s-insights {
+  background: linear-gradient(180deg, var(--green-dark) 0%, var(--green-deep) 100%);
+  color: var(--white);
+  padding: 44px 20px 0;
+}
+
+.insights-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 20px;
+}
+.insights-scroll::-webkit-scrollbar { width: 0; }
+
+.toggle {
+  display: flex;
+  background: rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 4px;
+  margin: 8px 0 18px;
+}
+.toggle-btn {
+  flex: 1; text-align: center;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 11px; font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  color: rgba(255,255,255,0.5);
+  transition: all 0.2s;
+  background: none;
+  border: none;
+  text-transform: uppercase;
+}
+.toggle-btn.active {
+  background: var(--white);
+  color: var(--green-dark);
+}
+
+.score-label { font-size: 9px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+.score-title { font-family: 'Lora', serif; font-size: 32px; font-weight: 600; margin-bottom: 4px; }
+.score-delta { font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 18px; }
+
+.chart-wrap {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.chart-svg { width: 100%; overflow: visible; }
+.chart-labels { display: flex; justify-content: space-between; margin-top: 8px; }
+.chart-day { font-size: 10px; color: rgba(255,255,255,0.35); font-weight: 700; }
+.chart-legend { display: flex; gap: 14px; margin-top: 10px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend-label { font-size: 10px; color: rgba(255,255,255,0.45); font-weight: 600; }
+
+.week-card {
+  background: var(--white);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.week-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.week-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+.week-date { font-size: 10px; color: #999; margin-top: 2px; }
+.week-nav { display: flex; gap: 10px; }
+.nav-arr { color: #ccc; font-size: 16px; cursor: pointer; user-select: none; }
+
+.indicators { display: flex; flex-direction: column; gap: 11px; }
+.indicator-row { display: flex; align-items: center; gap: 10px; }
+.ind-label { font-size: 11px; font-weight: 600; color: #555; width: 90px; flex-shrink: 0; }
+.ind-bar { flex: 1; height: 7px; background: #eee; border-radius: 4px; overflow: hidden; }
+.ind-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+.ind-val { font-size: 11px; font-weight: 800; width: 30px; text-align: right; }
+
+.ai-insight {
+  background: rgba(221,208,85,0.12);
+  border: 1px solid rgba(221,208,85,0.3);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+.ai-icon {
+  width: 32px; height: 32px;
+  background: var(--gold);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+.ai-text { font-size: 12px; color: rgba(255,255,255,0.8); line-height: 1.55; }
+.ai-text strong { color: var(--gold); font-weight: 700; }
+
+/* ═══════════════════════════════
+   SCREEN: PROFILE
+════════════════════════════════ */
+.s-profile {
+  background: var(--off-white);
+  padding: 44px 22px 22px;
+}
+
+.profile-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 0 22px;
+}
+.profile-avatar {
+  width: 84px; height: 84px;
+  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; font-weight: 800; color: var(--white);
+  margin-bottom: 14px;
+  box-shadow: 0 12px 24px rgba(0,102,68,0.25);
+}
+.profile-name { font-family: 'Lora', serif; font-size: 22px; color: var(--ink); font-weight: 600; }
+.profile-role { font-size: 11px; color: #888; margin-top: 3px; letter-spacing: 0.05em; }
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.stat {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 14px 8px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.stat-val { font-family: 'Lora', serif; font-size: 20px; color: var(--green); font-weight: 700; }
+.stat-lab { font-size: 9px; color: #888; text-transform: uppercase; letter-spacing: 0.1em; margin-top: 3px; font-weight: 700; }
+
+.menu-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.menu-item {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.15s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.menu-item:hover { transform: translateX(3px); }
+.menu-emoji { font-size: 18px; }
+.menu-label { font-size: 13px; font-weight: 700; color: var(--ink); flex: 1; }
+.menu-arr { color: #ccc; font-size: 16px; }
+
+/* ── SIDE CAPTION ── */
+.side {
+  width: 260px;
+  padding-top: 40px;
+  color: rgba(255,255,255,0.7);
+  animation: fadeUp 1.1s 0.2s ease both;
+}
+.side h3 {
+  font-family: 'Lora', serif;
+  font-size: 18px;
+  color: var(--white);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.side p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.55);
+  margin-bottom: 18px;
+}
+.side-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 100px;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.7);
+  margin: 4px 4px 0 0;
+}
+.side-pill span { color: var(--gold); }
+
+.try-steps {
+  list-style: none;
+  counter-reset: s;
+  margin-top: 14px;
+}
+.try-steps li {
+  counter-increment: s;
+  padding: 10px 0 10px 32px;
+  position: relative;
+  font-size: 12px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.5;
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+}
+.try-steps li::before {
+  content: counter(s);
+  position: absolute;
+  left: 0; top: 9px;
+  width: 22px; height: 22px;
+  background: rgba(221,208,85,0.15);
+  border: 1px solid rgba(221,208,85,0.4);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--gold);
+}
+.try-steps li:last-child { border-bottom: none; }
+
+.footer-note {
+  margin-top: 48px;
+  font-size: 10px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 820px) {
+  .layout { flex-direction: column; gap: 24px; align-items: center; }
+  .side { width: 320px; padding-top: 0; text-align: center; }
+  .side-pill { font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="app-name">Lumina<span>.</span></div>
+  <div class="app-tagline">Anti-Dark Leadership System · Babson Edition</div>
+</div>
+
+<div class="layout">
+  <div class="phone">
+    <div class="phone-screen">
+      <div class="island"></div>
+
+      <!-- ══════ SCREEN: WELCOME ══════ -->
+      <section class="screen s-welcome active" data-screen="welcome">
+        <div class="welcome-leaf">🌿</div>
+        <div class="welcome-logo">Lumina<span>.</span></div>
+        <div class="welcome-sub">Good morning, Bell</div>
+        <div class="welcome-greet">"Leadership begins<br>inside the leader."</div>
+        <div class="welcome-body">A three-minute check-in to notice drift before it hardens into habit.</div>
+        <button class="primary-btn" data-go="mood">Start Morning Check-in</button>
+        <button class="ghost-btn" data-go="home">Skip to Dashboard</button>
+      </section>
+
+      <!-- ══════ SCREEN: MOOD ══════ -->
+      <section class="screen s-mood" data-screen="mood">
+        <div class="status-bar light"><span>9:41</span><span>●●●</span></div>
+        <div class="mood-top">
+          <div class="mascot">🌿</div>
+          <p class="mood-question">"Hey Bell. How are you<br>leading this morning?"</p>
+        </div>
+
+        <div class="mood-middle">
+          <div class="mood-ring-wrap">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle class="ring-bg" cx="70" cy="70" r="55"/>
+              <circle class="ring-val" cx="70" cy="70" r="55" id="moodRing"/>
+            </svg>
+            <div class="ring-emoji">
+              <div class="ring-face" id="moodFace">😊</div>
+              <div class="ring-label" id="moodLabel">Grounded</div>
+            </div>
+          </div>
+
+          <div class="mood-slider-wrap">
+            <div class="slider-label">Adjust your clarity level</div>
+            <input type="range" min="0" max="100" value="75" class="mood-slider" id="moodSlider" style="--val:75%">
+          </div>
+        </div>
+
+        <button class="primary-btn" data-go="prompt">Continue →</button>
+      </section>
+
+      <!-- ══════ SCREEN: FRICTION PROMPT ══════ -->
+      <section class="screen s-prompt" data-screen="prompt">
+        <div class="status-bar dark"><span>9:41</span><span>●●●</span></div>
+        <div class="topbar">
+          <button class="back-btn" data-go="home">‹</button>
+          <div class="topbar-title">Daily Reflection</div>
+          <div class="topbar-spacer"></div>
+        </div>
+        <div class="prompt-tag">✦ Friction Prompt</div>
+        <div class="prompt-q" id="promptQ">Who did I overlook yesterday?</div>
+        <div class="prompt-hint" id="promptHint">Think of a specific person. Name what you missed — not what you meant.</div>
+        <textarea class="prompt-textarea" id="promptText" placeholder="Be honest. No one but you reads this." rows="6"></textarea>
+        <button class="prompt-btn" id="submitEntry">Submit Reflection</button>
+      </section>
+
+      <!-- ══════ SCREEN: AI COACH ══════ -->
+      <section class="screen s-coach" data-screen="coach">
+        <div class="status-bar light"><span>9:41</span><span>●●●</span></div>
+        <div class="coach-topbar">
+          <button class="back-btn" data-go="home">‹</button>
+          <div class="topbar-title">AI Feedback Coach</div>
+          <div class="topbar-spacer"></div>
+        </div>
+        <div class="coach-scroll">
+          <div class="coach-avatar">✦</div>
+          <div class="coach-label">Pattern Noticed</div>
+          <div class="coach-headline" id="coachHeadline">You're showing real self-awareness today.</div>
+          <div class="coach-card">
+            <div class="coach-card-label">What I'm hearing</div>
+            <div class="coach-card-body" id="coachInsight">Your entry reflects an effort to look honestly at your own role. That's rare under pressure.</div>
+          </div>
+          <div class="coach-card action">
+            <div class="coach-card-label">One action for today</div>
+            <div class="coach-card-body" id="coachAction">Before your next meeting, ask one teammate: "Is there anything I've been missing?"</div>
+          </div>
+        </div>
+        <div class="coach-btn-row">
+          <button class="ghost-btn" data-go="prompt" style="margin-top:0">Edit Entry</button>
+          <button class="primary-btn" id="coachDone">Got It →</button>
+        </div>
+      </section>
+
+      <!-- ══════ SCREEN: HOME ══════ -->
+      <section class="screen s-home" data-screen="home">
+        <div class="home-body">
+          <div class="home-header">
+            <div>
+              <div class="greeting">Good morning,</div>
+              <div class="user-name">Bell</div>
+            </div>
+            <button class="avatar" data-go="profile">B</button>
+          </div>
+
+          <div class="clarity-card" data-go="insights">
+            <div class="clarity-ring">
+              <svg width="64" height="64" viewBox="0 0 64 64">
+                <circle class="cr-bg" cx="32" cy="32" r="26"/>
+                <circle class="cr-val" cx="32" cy="32" r="26" id="homeRing"/>
+              </svg>
+              <div class="cr-score" id="clarityScore">80</div>
+            </div>
+            <div class="clarity-info">
+              <div class="clarity-label">Clarity Score Today</div>
+              <div class="clarity-title" id="clarityTitle">Strong Awareness</div>
+              <div class="clarity-delta" id="clarityDelta">↑ +5 from yesterday</div>
+            </div>
+            <div class="clarity-badge" id="clarityBadge">GOOD</div>
+          </div>
+
+          <div class="reflection-card" data-go="prompt">
+            <div class="ref-icon">📓</div>
+            <div>
+              <div class="ref-meta">Daily Reflection →</div>
+              <div class="ref-title">Start today's friction prompt</div>
+            </div>
+            <div class="ref-arrow">›</div>
+          </div>
+
+          <div class="section-label">Recent Entries</div>
+          <div class="entries" id="entriesList">
+            <div class="entry-card">
+              <div class="entry-top">
+                <div class="entry-title">Grounded</div>
+                <div class="entry-time">Yesterday</div>
+              </div>
+              <div class="entry-tags">
+                <div class="entry-tag">🧑‍🤝‍🧑 Team-aware</div>
+                <div class="entry-tag">🎯 Focused</div>
+                <div class="entry-tag">💚 Empathy</div>
+              </div>
+            </div>
+            <div class="entry-card">
+              <div class="entry-top">
+                <div class="entry-title">Stretched Thin</div>
+                <div class="entry-time">2 days ago</div>
+              </div>
+              <div class="entry-tags">
+                <div class="entry-tag">⏱ Time-pressed</div>
+                <div class="entry-tag">🔍 Noticed drift</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="risk-pill">
+            <div class="risk-dot"></div>
+            <div class="risk-text">Stress signal detected — pause before your 2PM meeting.</div>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <button class="nav-icon active" data-nav="home" data-go="home">📋</button>
+          <button class="nav-icon" data-nav="insights" data-go="insights">📈</button>
+          <button class="nav-fab" data-go="prompt">＋</button>
+          <button class="nav-icon" data-nav="profile" data-go="profile">👤</button>
+          <button class="nav-icon" data-go="welcome">⚙️</button>
+        </div>
+      </section>
+
+      <!-- ══════ SCREEN: INSIGHTS ══════ -->
+      <section class="screen s-insights" data-screen="insights">
+        <div class="status-bar light"><span>9:41</span><span>●●●</span></div>
+        <div class="insights-scroll">
+          <div class="coach-topbar">
+            <button class="back-btn" data-go="home">‹</button>
+            <div class="topbar-title">Weekly Insights</div>
+            <div class="topbar-spacer"></div>
+          </div>
+
+          <div class="toggle">
+            <button class="toggle-btn active" data-period="week">Weekly</button>
+            <button class="toggle-btn" data-period="month">Monthly</button>
+          </div>
+
+          <div class="score-label">Average Clarity</div>
+          <div class="score-title">Very Good</div>
+          <div class="score-delta">▲ 38.7% improvement</div>
+
+          <div class="chart-wrap">
+            <svg class="chart-svg" height="72" viewBox="0 0 200 72">
+              <polyline points="0,56 28,52 56,58 84,48 112,54 140,46 200,50"
+                fill="none" stroke="rgba(158,178,143,0.35)" stroke-width="2" stroke-linejoin="round"/>
+              <polyline points="0,58 28,50 56,42 84,34 112,24 140,20 200,14"
+                fill="none" stroke="#DDD055" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="200" cy="14" r="4.5" fill="#DDD055"/>
+            </svg>
+            <div class="chart-labels">
+              <span class="chart-day">M</span><span class="chart-day">T</span>
+              <span class="chart-day">W</span><span class="chart-day">T</span>
+              <span class="chart-day">F</span><span class="chart-day">S</span>
+              <span class="chart-day">S</span>
+            </div>
+            <div class="chart-legend">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div class="legend-dot" style="background:var(--gold)"></div>
+                <span class="legend-label">This week</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div class="legend-dot" style="background:rgba(158,178,143,0.4)"></div>
+                <span class="legend-label">Last week</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="week-card">
+            <div class="week-card-header">
+              <div>
+                <div class="week-title">THIS WEEK</div>
+                <div class="week-date">7 Apr — 13 Apr</div>
+              </div>
+              <div class="week-nav">
+                <span class="nav-arr">‹</span>
+                <span class="nav-arr">›</span>
+              </div>
+            </div>
+            <div class="indicators" id="indicators">
+              <div class="indicator-row">
+                <div class="ind-label">Empathy</div>
+                <div class="ind-bar"><div class="ind-fill" style="width:82%;background:var(--green)"></div></div>
+                <div class="ind-val" style="color:var(--green)">82</div>
+              </div>
+              <div class="indicator-row">
+                <div class="ind-label">Feedback</div>
+                <div class="ind-bar"><div class="ind-fill" style="width:67%;background:var(--courtyard)"></div></div>
+                <div class="ind-val" style="color:var(--courtyard)">67</div>
+              </div>
+              <div class="indicator-row">
+                <div class="ind-label">Self-Justify</div>
+                <div class="ind-bar"><div class="ind-fill" style="width:31%;background:var(--alfresco)"></div></div>
+                <div class="ind-val" style="color:var(--alfresco)">31</div>
+              </div>
+              <div class="indicator-row">
+                <div class="ind-label">Blame Shift</div>
+                <div class="ind-bar"><div class="ind-fill" style="width:24%;background:var(--mango)"></div></div>
+                <div class="ind-val" style="color:var(--mango)">24</div>
+              </div>
+              <div class="indicator-row">
+                <div class="ind-label">Isolation</div>
+                <div class="ind-bar"><div class="ind-fill" style="width:18%;background:var(--sherwood)"></div></div>
+                <div class="ind-val" style="color:var(--sherwood)">18</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-insight">
+            <div class="ai-icon">✦</div>
+            <div class="ai-text">
+              <strong>AI Insight:</strong> Your empathy scores rose after team meetings this week. Keep this pattern — it's your leadership edge.
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <button class="nav-icon" data-nav="home" data-go="home">📋</button>
+          <button class="nav-icon active" data-nav="insights" data-go="insights">📈</button>
+          <button class="nav-fab" data-go="prompt">＋</button>
+          <button class="nav-icon" data-nav="profile" data-go="profile">👤</button>
+          <button class="nav-icon" data-go="welcome">⚙️</button>
+        </div>
+      </section>
+
+      <!-- ══════ SCREEN: PROFILE ══════ -->
+      <section class="screen s-profile" data-screen="profile">
+        <div class="topbar">
+          <button class="back-btn" data-go="home">‹</button>
+          <div class="topbar-title">Profile</div>
+          <div class="topbar-spacer"></div>
+        </div>
+        <div class="profile-head">
+          <div class="profile-avatar">B</div>
+          <div class="profile-name">Bell Lohakup</div>
+          <div class="profile-role">Babson MBA · Group 7</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat"><div class="stat-val">12</div><div class="stat-lab">Day Streak</div></div>
+          <div class="stat"><div class="stat-val">80</div><div class="stat-lab">Clarity</div></div>
+          <div class="stat"><div class="stat-val">34</div><div class="stat-lab">Entries</div></div>
+        </div>
+
+        <div class="menu-list">
+          <div class="menu-item" data-go="insights"><span class="menu-emoji">📈</span><span class="menu-label">Leadership Trends</span><span class="menu-arr">›</span></div>
+          <div class="menu-item"><span class="menu-emoji">🧑‍🤝‍🧑</span><span class="menu-label">Peer Coach: Abhi Pradhan</span><span class="menu-arr">›</span></div>
+          <div class="menu-item"><span class="menu-emoji">🎯</span><span class="menu-label">Dark-Side Risk Goals</span><span class="menu-arr">›</span></div>
+          <div class="menu-item" data-go="welcome"><span class="menu-emoji">↩️</span><span class="menu-label">Sign Out</span><span class="menu-arr">›</span></div>
+        </div>
+
+        <div class="bottom-nav">
+          <button class="nav-icon" data-nav="home" data-go="home">📋</button>
+          <button class="nav-icon" data-nav="insights" data-go="insights">📈</button>
+          <button class="nav-fab" data-go="prompt">＋</button>
+          <button class="nav-icon active" data-nav="profile" data-go="profile">👤</button>
+          <button class="nav-icon" data-go="welcome">⚙️</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <aside class="side">
+    <h3>The Loop</h3>
+    <p>Three minutes each morning. One friction prompt. One honest look. A system that surfaces leadership drift before it becomes a pattern others have to absorb.</p>
+    <ol class="try-steps">
+      <li><strong style="color:#fff">Check in.</strong> Rate your clarity, set your intent.</li>
+      <li><strong style="color:#fff">Reflect.</strong> Answer one prompt designed to interrupt self-justification.</li>
+      <li><strong style="color:#fff">Listen.</strong> The AI coach names a pattern and suggests one action.</li>
+      <li><strong style="color:#fff">Calibrate.</strong> Your weekly Clarity Score makes drift visible.</li>
+    </ol>
+    <div style="margin-top:22px">
+      <div class="side-pill"><span>📓</span>Daily Reflection</div>
+      <div class="side-pill"><span>🤖</span>AI Coach</div>
+      <div class="side-pill"><span>📊</span>Clarity Score</div>
+    </div>
+  </aside>
+</div>
+
+<div class="footer-note">Lumina · MOB 7570 · Bell Lohakup & Abhi Pradhan · Spring 2026</div>
+
+<script>
+// ── Friction prompts (rotating) ──
+const PROMPTS = [
+  { q: "Who did I overlook yesterday?", hint: "Think of a specific person. Name what you missed — not what you meant." },
+  { q: "When did my certainty become defensiveness?", hint: "A moment you dug in. What were you protecting?" },
+  { q: "What recent feedback have I not fully absorbed?", hint: "Something true you've been politely ignoring." },
+  { q: "Whose perspective did I dismiss because I was in a hurry?", hint: "Speed has a cost. Whose voice paid it?" },
+  { q: "Where did I confuse being busy with being effective?", hint: "Motion is not always progress." },
+  { q: "What did I protect today — my ego, or the work?", hint: "Be specific. Name the moment." }
+];
+
+// Pick today's prompt (deterministic by date so it's consistent through a demo)
+const todayIdx = new Date().getDate() % PROMPTS.length;
+const todaysPrompt = PROMPTS[todayIdx];
+document.getElementById('promptQ').textContent = todaysPrompt.q;
+document.getElementById('promptHint').textContent = todaysPrompt.hint;
+
+// ── AI Coach: keyword-based pattern matching ──
+const PATTERNS = [
+  {
+    name: 'blame',
+    keywords: ['they should', 'their fault', 'because of them', 'failed to', "didn't do", 'not my', 'team let', 'should have'],
+    headline: "I notice you're locating the problem outside yourself.",
+    insight: "You used language that places the weight on others. That's a natural stress response — but it can quietly protect you from the part you played.",
+    action: "Re-read your entry. Find one sentence about someone else and rewrite it as a sentence about yourself."
+  },
+  {
+    name: 'defensiveness',
+    keywords: ['but', 'actually', 'to be fair', "wasn't my", 'in my defense', 'tried to', 'at least'],
+    headline: "There's a defense running underneath this reflection.",
+    insight: "Words like \"but\" and \"to be fair\" tend to appear when we're explaining ourselves instead of examining ourselves. That's worth noticing.",
+    action: "Write one more sentence that begins with: \"The part I haven't said yet is…\""
+  },
+  {
+    name: 'isolation',
+    keywords: ['too busy', 'no time', 'alone', 'by myself', "don't have time", 'no one', 'handle it'],
+    headline: "You're carrying more alone than the work requires.",
+    insight: "Isolation language is an early signal that pressure is narrowing your circle. The cost isn't efficiency — it's feedback.",
+    action: "Before noon, send one short message asking a teammate what they're seeing that you might be missing."
+  },
+  {
+    name: 'certainty',
+    keywords: ['obviously', 'clearly', 'of course', 'just', 'simply', 'everyone knows'],
+    headline: "Your certainty is doing a lot of work in this entry.",
+    insight: "When we reach for words like \"obviously\" and \"clearly,\" we're often closing a door to being wrong. That's where drift begins.",
+    action: "Pick one claim in your entry and steelman the opposite view for 60 seconds."
+  },
+  {
+    name: 'overlook',
+    keywords: ['overlooked', 'missed', 'didn\'t see', 'forgot', 'ignored'],
+    headline: "You're naming something most leaders avoid naming.",
+    insight: "Admitting you overlooked someone is uncomfortable, and it's also the exact move that interrupts the outward-mindset slip. Good work.",
+    action: "Reach out to that person today with one sentence: \"I want to hear more about how this is landing for you.\""
+  }
+];
+
+function analyzeEntry(text) {
+  const lower = text.toLowerCase();
+  for (const p of PATTERNS) {
+    if (p.keywords.some(k => lower.includes(k))) return p;
+  }
+  // Default: encouraging
+  return {
+    name: 'default',
+    headline: "You're showing real self-awareness today.",
+    insight: "Your entry reflects an effort to look honestly at your own role. That's rare under pressure — and it's exactly the practice Lumina is built to reinforce.",
+    action: "Before your next meeting, ask one teammate: \"Is there anything I've been missing?\""
+  };
+}
+
+// ── Screen navigation ──
+const screens = document.querySelectorAll('.screen');
+function goTo(name) {
+  screens.forEach(s => s.classList.toggle('active', s.dataset.screen === name));
+  // Update nav active state
+  document.querySelectorAll('.nav-icon[data-nav]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.nav === name);
+  });
+  // Scroll any scrollable container back to top
+  document.querySelectorAll('.home-body, .insights-scroll, .coach-scroll')
+    .forEach(el => el.scrollTop = 0);
+}
+
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('[data-go]');
+  if (target) {
+    e.preventDefault();
+    goTo(target.dataset.go);
+  }
+});
+
+// ── Mood slider ──
+const slider = document.getElementById('moodSlider');
+const ring = document.getElementById('moodRing');
+const face = document.getElementById('moodFace');
+const label = document.getElementById('moodLabel');
+const moodStates = [
+  { min: 0,  face: '😔', label: 'Strained' },
+  { min: 25, face: '😐', label: 'Uncertain' },
+  { min: 50, face: '🙂', label: 'Steady' },
+  { min: 70, face: '😊', label: 'Grounded' },
+  { min: 88, face: '✨', label: 'Luminous' }
+];
+slider.addEventListener('input', (e) => {
+  const val = +e.target.value;
+  slider.style.setProperty('--val', val + '%');
+  // Ring: dashoffset from 283 (empty) to ~15 (full)
+  const offset = 283 - (val / 100) * 268;
+  ring.style.strokeDashoffset = offset;
+  // State
+  let state = moodStates[0];
+  for (const s of moodStates) if (val >= s.min) state = s;
+  face.textContent = state.face;
+  label.textContent = state.label;
+});
+
+// ── Submit reflection → run AI coach ──
+const submitBtn = document.getElementById('submitEntry');
+const promptText = document.getElementById('promptText');
+submitBtn.addEventListener('click', () => {
+  const text = promptText.value.trim();
+  const result = analyzeEntry(text || "I'm trying to be honest with myself today.");
+  document.getElementById('coachHeadline').textContent = result.headline;
+  document.getElementById('coachInsight').textContent = result.insight;
+  document.getElementById('coachAction').textContent = result.action;
+
+  // Store entry so it appears in the feed
+  if (text) {
+    const list = document.getElementById('entriesList');
+    const card = document.createElement('div');
+    card.className = 'entry-card';
+    const preview = text.length > 60 ? text.slice(0, 60) + '…' : text;
+    card.innerHTML = `
+      <div class="entry-top">
+        <div class="entry-title">Today's Reflection</div>
+        <div class="entry-time">Just now</div>
+      </div>
+      <div style="font-size:12px;color:#555;line-height:1.5;margin-bottom:8px">"${preview.replace(/</g,'&lt;')}"</div>
+      <div class="entry-tags">
+        <div class="entry-tag">✦ ${result.name === 'default' ? 'Self-aware' : result.name}</div>
+        <div class="entry-tag">📓 Logged</div>
+      </div>
+    `;
+    list.insertBefore(card, list.firstChild);
+
+    // Nudge the clarity score up a touch for visual feedback
+    const score = document.getElementById('clarityScore');
+    const homeRing = document.getElementById('homeRing');
+    const next = Math.min(95, (+score.textContent) + 2);
+    score.textContent = next;
+    document.getElementById('clarityDelta').textContent = `↑ +${next - 75} from yesterday`;
+    homeRing.style.strokeDashoffset = 163 - (next/100)*163;
+  }
+
+  goTo('coach');
+});
+
+// "Got it" on coach → home
+document.getElementById('coachDone').addEventListener('click', () => goTo('home'));
+
+// Insights toggle (visual only)
+document.querySelectorAll('.toggle-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina App – Babson Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Babson palette */
+  --green:       #006644;
+  --green-dark:  #004d33;
+  --green-deep:  #003322;
+  --courtyard:   #597C31;
+  --sherwood:    #9EB28F;
+  --alfresco:    #567B8A;
+  --gold:        #DDD055;
+  --mango:       #EEAF00;
+  --white:       #ffffff;
+  --off-white:   #f4f7f4;
+  --light-green: #e8f0ea;
+  --text-muted:  rgba(255,255,255,0.65);
+}
+
+body {
+  background: var(--green-deep);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Subtle dot grid background */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+/* ── HEADER ── */
+.header {
+  text-align: center;
+  margin-bottom: 56px;
+  animation: fadeUp 0.8s ease both;
+}
+
+.app-name {
+  font-family: 'Lora', serif;
+  font-size: 42px;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: -0.01em;
+}
+
+.app-name span { color: var(--gold); }
+
+.app-tagline {
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--sherwood);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── PHONES CONTAINER ── */
+.phones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  position: relative;
+}
+
+/* ── PHONE BASE ── */
+.phone-outer {
+  position: relative;
+  transition: transform 0.4s ease;
+}
+
+.phone-outer:hover { transform: translateY(-8px) !important; }
+
+/* Side phones — scaled down + offset */
+.phone-outer.left {
+  transform: scale(0.88) translateX(40px);
+  z-index: 1;
+  animation: slideLeft 0.9s 0.1s ease both;
+}
+.phone-outer.right {
+  transform: scale(0.88) translateX(-40px);
+  z-index: 1;
+  animation: slideRight 0.9s 0.1s ease both;
+}
+.phone-outer.center {
+  z-index: 3;
+  animation: fadeUp 0.9s ease both;
+}
+
+.phone {
+  width: 260px;
+  background: #111;
+  border-radius: 44px;
+  padding: 12px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.08),
+    0 32px 64px rgba(0,0,0,0.5),
+    0 8px 20px rgba(0,0,0,0.3);
+}
+
+.phone.center-phone {
+  width: 280px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.12),
+    0 48px 96px rgba(0,0,0,0.6),
+    0 16px 32px rgba(0,0,0,0.4);
+}
+
+.phone-screen {
+  border-radius: 34px;
+  overflow: hidden;
+  height: 540px;
+  position: relative;
+}
+
+.phone.center-phone .phone-screen { height: 580px; }
+
+/* Status bar */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Dynamic island */
+.island {
+  width: 90px; height: 28px;
+  background: #000;
+  border-radius: 20px;
+  margin: 10px auto 0;
+}
+
+/* ═══════════════════════════════
+   SCREEN 1 — MOOD CHECK-IN
+════════════════════════════════ */
+.screen-1 {
+  background: var(--green);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px 32px;
+}
+
+.s1-top { text-align: center; padding-top: 20px; }
+
+.mascot {
+  width: 72px; height: 72px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255,255,255,0.25);
+}
+
+.s1-question {
+  font-family: 'Lora', serif;
+  font-size: 20px;
+  color: var(--white);
+  line-height: 1.4;
+  text-align: center;
+  font-style: italic;
+}
+
+.s1-middle { width: 100%; }
+
+.mood-ring-wrap {
+  width: 120px; height: 120px;
+  margin: 0 auto 16px;
+  position: relative;
+}
+
+.mood-ring-wrap svg { transform: rotate(-90deg); }
+.ring-bg2 { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 5; }
+.ring-val2 {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 283;
+  stroke-dashoffset: 70;
+  animation: ringIn 1.5s 0.5s ease both;
+}
+@keyframes ringIn { from { stroke-dashoffset: 283; } }
+
+.ring-emoji {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.ring-face { font-size: 28px; }
+.ring-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.mood-slider-wrap {
+  background: rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 12px 16px;
+  backdrop-filter: blur(6px);
+}
+
+.slider-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.slider-track {
+  height: 6px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 3px;
+  position: relative;
+}
+
+.slider-fill {
+  height: 100%;
+  width: 75%;
+  background: linear-gradient(90deg, var(--courtyard), var(--gold));
+  border-radius: 3px;
+}
+
+.slider-thumb {
+  position: absolute;
+  right: 25%;
+  top: 50%;
+  transform: translate(50%, -50%);
+  width: 18px; height: 18px;
+  background: var(--white);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.s1-btn {
+  width: 100%;
+  background: rgba(255,255,255,0.15);
+  border: 1.5px solid rgba(255,255,255,0.35);
+  border-radius: 16px;
+  padding: 14px;
+  color: var(--white);
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s;
+}
+.s1-btn:hover { background: rgba(255,255,255,0.25); }
+
+/* ═══════════════════════════════
+   SCREEN 2 — HOME DASHBOARD (center)
+════════════════════════════════ */
+.screen-2 {
+  background: var(--off-white);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.s2-header {
+  padding: 16px 20px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.s2-greeting { font-size: 13px; color: #888; font-weight: 400; }
+.s2-name { font-family: 'Lora', serif; font-size: 22px; font-weight: 600; color: #1a2a1a; }
+
+.s2-avatar {
+  width: 38px; height: 38px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800; color: var(--white);
+  font-family: 'Nunito', sans-serif;
+}
+
+/* Clarity card */
+.clarity-card {
+  margin: 0 14px 12px;
+  background: var(--green);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 6px 20px rgba(0,102,68,0.35);
+}
+
+.clarity-ring {
+  position: relative;
+  width: 56px; height: 56px; flex-shrink: 0;
+}
+.clarity-ring svg { transform: rotate(-90deg); }
+.cr-bg { fill: none; stroke: rgba(255,255,255,0.2); stroke-width: 4.5; }
+.cr-val {
+  fill: none; stroke: var(--gold); stroke-width: 4.5; stroke-linecap: round;
+  stroke-dasharray: 145; stroke-dashoffset: 29;
+  animation: ringIn 1.5s 0.3s ease both;
+}
+.cr-score {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Lora', serif;
+  font-size: 16px; font-weight: 600; color: var(--gold);
+}
+.clarity-info { flex: 1; }
+.clarity-label { font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+.clarity-title { font-size: 15px; font-weight: 700; color: var(--white); margin: 2px 0; }
+.clarity-delta { font-size: 10px; color: var(--sherwood); }
+.clarity-badge {
+  background: var(--gold);
+  color: var(--green-dark);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 9px; font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+/* Reflection card */
+.reflection-card {
+  margin: 0 14px 10px;
+  background: var(--green-dark);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.ref-icon {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+.ref-meta { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+.ref-title { font-size: 14px; font-weight: 700; color: var(--white); margin-top: 1px; }
+.ref-arrow { margin-left: auto; color: rgba(255,255,255,0.4); font-size: 16px; }
+
+/* Feed */
+.feed-label {
+  padding: 4px 14px 8px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #999;
+}
+
+.feed-card {
+  margin: 0 14px 10px;
+  background: var(--white);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.feed-card-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.feed-title { font-size: 14px; font-weight: 700; color: #1a2a1a; }
+.feed-time { font-size: 10px; color: #aaa; }
+
+.feed-tags { display: flex; gap: 6px; }
+.feed-tag {
+  display: flex; align-items: center; gap: 4px;
+  background: var(--light-green);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 9px; font-weight: 700;
+  color: var(--green);
+}
+
+/* Risk pill */
+.risk-pill {
+  margin: 0 14px;
+  background: #fff3e0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.risk-dot { width: 8px; height: 8px; background: var(--mango); border-radius: 50%; flex-shrink: 0; }
+.risk-text-sm { font-size: 11px; color: #7a5500; font-weight: 600; line-height: 1.4; }
+
+/* Bottom nav */
+.bottom-nav {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 12px 16px 18px;
+  background: var(--white);
+  border-top: 1px solid #eee;
+}
+
+.nav-icon { font-size: 20px; opacity: 0.4; cursor: pointer; transition: opacity 0.2s; }
+.nav-icon.active { opacity: 1; }
+
+.nav-fab {
+  width: 48px; height: 48px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  color: white;
+  box-shadow: 0 6px 16px rgba(0,102,68,0.4);
+  cursor: pointer;
+}
+
+/* ═══════════════════════════════
+   SCREEN 3 — WEEKLY INSIGHTS
+════════════════════════════════ */
+.screen-3 {
+  background: var(--green-dark);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 18px 18px;
+}
+
+.s3-toggle {
+  display: flex;
+  background: rgba(255,255,255,0.1);
+  border-radius: 14px;
+  padding: 4px;
+  margin: 12px 0 16px;
+}
+
+.toggle-btn {
+  flex: 1; text-align: center;
+  padding: 8px;
+  border-radius: 10px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  color: rgba(255,255,255,0.5);
+  transition: all 0.2s;
+}
+.toggle-btn.active {
+  background: var(--white);
+  color: var(--green-dark);
+}
+
+.s3-score-label {
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 2px;
+}
+
+.s3-score-title {
+  font-family: 'Lora', serif;
+  font-size: 28px;
+  color: var(--white);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.s3-delta {
+  font-size: 12px;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+/* Mini chart */
+.chart-wrap {
+  background: rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.chart-svg { width: 100%; overflow: visible; }
+
+.chart-labels {
+  display: flex; justify-content: space-between;
+  margin-top: 6px;
+}
+.chart-day { font-size: 9px; color: rgba(255,255,255,0.3); font-weight: 600; }
+
+.chart-legend {
+  display: flex; gap: 12px; margin-top: 8px;
+}
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend-label { font-size: 9px; color: rgba(255,255,255,0.4); font-weight: 600; }
+
+/* Week card */
+.week-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.week-card-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+
+.week-title { font-size: 13px; font-weight: 800; color: #1a2a1a; }
+.week-date { font-size: 10px; color: #999; }
+.week-nav { display: flex; gap: 8px; }
+.nav-arr { color: #ccc; font-size: 14px; cursor: pointer; }
+
+/* Indicators */
+.indicators { display: flex; flex-direction: column; gap: 8px; }
+
+.indicator-row { display: flex; align-items: center; gap: 10px; }
+.ind-label { font-size: 10px; font-weight: 600; color: #555; width: 80px; flex-shrink: 0; }
+.ind-bar { flex: 1; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+.ind-fill { height: 100%; border-radius: 3px; }
+.ind-val { font-size: 10px; font-weight: 700; width: 28px; text-align: right; }
+
+/* AI Insight */
+.ai-insight {
+  background: rgba(221,208,85,0.15);
+  border: 1px solid rgba(221,208,85,0.3);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.ai-icon {
+  width: 28px; height: 28px;
+  background: var(--gold);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+
+.ai-text { font-size: 11px; color: rgba(255,255,255,0.7); line-height: 1.5; }
+.ai-text strong { color: var(--gold); font-weight: 700; }
+
+/* ── FOOTER LABELS ── */
+.phone-label {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+
+/* ── BOTTOM STRIP ── */
+.strip {
+  margin-top: 56px;
+  text-align: center;
+  animation: fadeUp 1s 0.5s ease both;
+}
+
+.strip-title {
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.feature-pills {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 100px;
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 0.04em;
+}
+
+.pill span { color: var(--gold); margin-right: 5px; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideLeft {
+  from { opacity: 0; transform: scale(0.88) translateX(80px); }
+  to   { opacity: 1; transform: scale(0.88) translateX(40px); }
+}
+
+@keyframes slideRight {
+  from { opacity: 0; transform: scale(0.88) translateX(-80px); }
+  to   { opacity: 1; transform: scale(0.88) translateX(-40px); }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="app-name">Lumina<span>.</span></div>
+  <div class="app-tagline">Anti-Dark Leadership System · Babson College</div>
+</div>
+
+<div class="phones">
+
+  <!-- ── PHONE 1: MOOD CHECK-IN ── -->
+  <div class="phone-outer left">
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="screen-1">
+          <div class="status-bar" style="color:rgba(255,255,255,0.7); width:100%; padding:12px 20px 0;">
+            <span>9:41</span>
+            <span>●●●</span>
+          </div>
+
+          <div class="s1-top">
+            <div class="mascot">🌿</div>
+            <p class="s1-question">"Hey Bell. How are you<br>leading this morning?"</p>
+          </div>
+
+          <div class="s1-middle">
+            <div class="mood-ring-wrap">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle class="ring-bg2" cx="60" cy="60" r="45"/>
+                <circle class="ring-val2" cx="60" cy="60" r="45"/>
+              </svg>
+              <div class="ring-emoji">
+                <div class="ring-face">😊</div>
+                <div class="ring-label">Grounded</div>
+              </div>
+            </div>
+
+            <div class="mood-slider-wrap">
+              <div class="slider-label">Adjust your clarity level</div>
+              <div class="slider-track">
+                <div class="slider-fill"></div>
+                <div class="slider-thumb"></div>
+              </div>
+            </div>
+          </div>
+
+          <button class="s1-btn">Continue →</button>
+        </div>
+      </div>
+    </div>
+    <div class="phone-label">Mood Check-in</div>
+  </div>
+
+  <!-- ── PHONE 2: HOME (center) ── -->
+  <div class="phone-outer center">
+    <div class="phone center-phone">
+      <div class="phone-screen">
+        <div class="screen-2">
+          <div class="island"></div>
+
+          <!-- Header -->
+          <div class="s2-header">
+            <div>
+              <div class="s2-greeting">Good morning,</div>
+              <div class="s2-name">Bell</div>
+            </div>
+            <div class="s2-avatar">B</div>
+          </div>
+
+          <!-- Clarity score -->
+          <div class="clarity-card">
+            <div class="clarity-ring">
+              <svg width="56" height="56" viewBox="0 0 56 56">
+                <circle class="cr-bg" cx="28" cy="28" r="23"/>
+                <circle class="cr-val" cx="28" cy="28" r="23"/>
+              </svg>
+              <div class="cr-score">80</div>
+            </div>
+            <div class="clarity-info">
+              <div class="clarity-label">Clarity Score Today</div>
+              <div class="clarity-title">Strong Awareness</div>
+              <div class="clarity-delta">↑ +5 from yesterday</div>
+            </div>
+            <div class="clarity-badge">GOOD</div>
+          </div>
+
+          <!-- Reflection -->
+          <div class="reflection-card">
+            <div class="ref-icon">📓</div>
+            <div>
+              <div class="ref-meta">Daily Reflection →</div>
+              <div class="ref-title">Outward Mindset</div>
+            </div>
+            <div class="ref-arrow">›</div>
+          </div>
+
+          <div class="feed-label">Recent Entries</div>
+
+          <!-- Feed card -->
+          <div class="feed-card">
+            <div class="feed-card-top">
+              <div class="feed-title">Grounded</div>
+              <div class="feed-time">9:22 AM</div>
+            </div>
+            <div class="feed-tags">
+              <div class="feed-tag">🧑‍🤝‍🧑 Team-aware</div>
+              <div class="feed-tag">🎯 Focused</div>
+              <div class="feed-tag">💚 Empathy</div>
+            </div>
+          </div>
+
+          <!-- Risk alert -->
+          <div class="risk-pill">
+            <div class="risk-dot"></div>
+            <div class="risk-text-sm">Stress signal detected — pause before your 2PM meeting.</div>
+          </div>
+
+          <!-- Bottom nav -->
+          <div class="bottom-nav">
+            <div class="nav-icon active">📋</div>
+            <div class="nav-icon">📈</div>
+            <div class="nav-fab">＋</div>
+            <div class="nav-icon">👤</div>
+            <div class="nav-icon">⚙️</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-label" style="color:rgba(255,255,255,0.5);">Home Dashboard</div>
+  </div>
+
+  <!-- ── PHONE 3: WEEKLY INSIGHTS ── -->
+  <div class="phone-outer right">
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="screen-3">
+          <div class="status-bar" style="color:rgba(255,255,255,0.5); width:100%; padding:12px 20px 0;">
+            <span>9:41</span><span>●●●</span>
+          </div>
+
+          <div class="s3-toggle">
+            <div class="toggle-btn active">Weekly</div>
+            <div class="toggle-btn">Monthly</div>
+          </div>
+
+          <div class="s3-score-label">Average Clarity</div>
+          <div class="s3-score-title">Very Good</div>
+          <div class="s3-delta">▲ 38.7% improvement</div>
+
+          <!-- Chart -->
+          <div class="chart-wrap">
+            <svg class="chart-svg" height="60" viewBox="0 0 200 60">
+              <!-- Previous week (faded) -->
+              <polyline
+                points="0,48 28,44 56,50 84,40 112,46 140,38 200,42"
+                fill="none" stroke="rgba(158,178,143,0.3)" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Current week -->
+              <polyline
+                points="0,50 28,42 56,36 84,28 112,20 140,16 200,12"
+                fill="none" stroke="#DDD055" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="200" cy="12" r="4" fill="#DDD055"/>
+            </svg>
+            <div class="chart-labels">
+              <span class="chart-day">M</span><span class="chart-day">T</span>
+              <span class="chart-day">W</span><span class="chart-day">T</span>
+              <span class="chart-day">F</span><span class="chart-day">S</span>
+              <span class="chart-day">S</span>
+            </div>
+            <div class="chart-legend" style="margin-top:8px">
+              <div style="display:flex;align-items:center;gap:5px">
+                <div class="legend-dot" style="background:var(--gold)"></div>
+                <span class="legend-label">This week</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px">
+                <div class="legend-dot" style="background:rgba(158,178,143,0.4)"></div>
+                <span class="legend-label">Last week</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Indicators -->
+          <div class="week-card">
+            <div class="week-card-header">
+              <div>
+                <div class="week-title">THIS WEEK</div>
+                <div class="week-date">7 Apr — 13 Apr</div>
+              </div>
+              <div class="week-nav">
+                <span class="nav-arr">‹</span>
+                <span class="nav-arr">›</span>
+              </div>
+            </div>
+            <div class="indicators">
+              <div class="indicator-row">
+                <div class="ind-label">Empathy</div>
+                <div class="ind-bar"><div class="ind-fill" style="width:82%;background:var(--green)"></div></div>
+                <div class="ind-val" style="color:var(--green)">82</div>
+              </div>
+              <div class="indicator-row">
+                <div class="ind-label">Feedback</div>
+                <div class="ind-bar"><div class="ind-fill" style="width:67%;background:var(--courtyard)"></div></div>
+                <div class="ind-val" style="color:var(--courtyard)">67</div>
+              </div>
+              <div class="indicator-row">
+                <div class="ind-label">Blame Shift</div>
+                <div class="ind-bar"><div class="ind-fill" style="width:24%;background:var(--mango)"></div></div>
+                <div class="ind-val" style="color:var(--mango)">24</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI insight -->
+          <div class="ai-insight">
+            <div class="ai-icon">✦</div>
+            <div class="ai-text">
+              <strong>AI Insight:</strong> Your empathy scores rose after team meetings. Keep this pattern — it's your leadership edge.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="phone-label">Weekly Insights</div>
+  </div>
+
+</div>
+
+<!-- Feature pills -->
+<div class="strip">
+  <div class="strip-title">What Lumina tracks</div>
+  <div class="feature-pills">
+    <div class="pill"><span>📓</span>Daily Reflection</div>
+    <div class="pill"><span>🤖</span>AI Coach Feedback</div>
+    <div class="pill"><span>📊</span>Dark Side Risk Score</div>
+    <div class="pill"><span>💚</span>Clarity Trends</div>
+  </div>
+</div>
+
+</body>
+</html>
